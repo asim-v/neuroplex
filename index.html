@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neuroplex (modular v3)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="stack">
+    <div class="card row"><span id="score">Puntaje: 0</span><span id="time" class="muted"> | 0.0s</span></div>
+
+    <div class="card">
+      <div class="row space"><span>ATP</span><span id="atp">0</span></div>
+      <div class="bar"><i id="atpbar"></i></div>
+
+      <div class="row space mt8"><span>Salud cerebral</span><span id="brainhp">100%</span></div>
+      <div class="bar"><i id="brainbar"></i></div>
+
+      <div class="row space mt8"><span>Integridad de red</span><span id="netval">0</span></div>
+      <div class="bar"><i id="netbar"></i></div>
+    </div>
+
+    <!-- NUEVO: Panel de habilidades -->
+    <div class="card">
+      <div class="row space">
+        <span>Habilidades</span>
+        <span class="muted">clic o 1–4</span>
+      </div>
+      <div id="abilities" class="abilities"></div>
+    </div>
+    <!-- Selector de tipo de neurona a crear -->
+    <div class="card">
+      <div class="row space"><span>Tipo a crear</span><span class="muted">click o [ / ]</span></div>
+      <div id="typepicker" class="types">
+        <button data-type="Glu" class="pill active">Glu</button>
+        <button data-type="GABA" class="pill">GABA</button>
+        <button data-type="DA" class="pill">DA</button>
+        <button data-type="ACh" class="pill">ACh</button>
+        <button data-type="5HT" class="pill">5-HT</button>
+      </div>
+    </div>
+
+    <!-- (opcional) Mostrar E/I -->
+    <!-- Composición por tipos -->
+    <div class="card">
+      <div class="row space">
+        <span>Tipos de neurona</span>
+        <span id="typecounts" class="muted">—</span>
+      </div>
+      <!-- Tamaños pensados para verse nítidos sin trucos DPR -->
+      <canvas id="typeChart" width="260" height="72"></canvas>
+    </div>
+
+
+  </div>
+
+  <div id="center" class="center">
+    <div class="card">Oleada: <b id="wave">1</b></div>
+    <div class="card">Fase: <b id="phase">Prep</b></div>
+    <div class="card">Conexiones: <b id="edgesCount">0</b></div>
+
+    <!-- NUEVO: Progreso de oleada -->
+    <div class="card">
+      <div class="row space"><span>Progreso oleada</span><span id="wavepct">0%</span></div>
+      <div class="bar"><i id="wavebar"></i></div>
+    </div>
+  </div>
+
+  <div id="controls" class="controls">
+    <button id="btnPause">Pausa (P)</button>
+    <button id="btnRestart">Reiniciar (R)</button>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div id="panel" class="panel">
+      <div id="title" class="title">Neuroplex (v3)</div>
+      <div id="subtitle" class="subtitle">
+        <b>Movimiento:</b> la glía sigue el cursor.
+        <br /><b>Conectar:</b> acércate a una neurona (se ilumina). Pulsa <b>Espacio</b> para conectar
+        <u>automáticamente</u> con la mejor compatible cercana.
+        <br /><b>Mielinización:</b> al situarte sobre un enlace, lo mielinizas consumiendo ATP.
+      </div>
+      <ul class="subtitle">
+        <li><b>Habilidades (1–4):</b> 1=Crear neurona, 2=Campo <i>oligodendro</i> (mielina+),
+          3=Parche <i>astroglial</i> (cura+ATP), 4=<i>Microglía aliada</i> (ataca).</li>
+        <li>Tipos: Glu (exc), GABA (inh), DA (mod), ACh (atención), 5-HT (resiliencia).</li>
+        <li>El juego avanza por <b>oleadas</b> en <b>clusters</b> con pausas para construir.</li>
+      </ul>
+      <div class="row mt14">
+        <button id="btnStart">Iniciar partida</button>
+        <span class="muted">Tip: mieliniza corredores; GABA frena, Glu golpea, DA otorga ATP al impactar.</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Start game (desde el overlay)
+    const btnStart = document.getElementById('btnStart');
+    const overlay = document.getElementById('overlay');
+
+    btnStart.addEventListener('click', () => {
+      overlay.classList.add('hide');
+      if (window.G && typeof G.startGame === 'function') {
+        G.startGame();            // inicia estado + loop
+      } else {
+        console.error('G.startGame no existe. Revisa el orden de scripts y core.js');
+      }
+    });
+
+  </script>
+  <script src="./visuals-neurons.js"></script>
+  <script src="./visuals-enemies.js"></script>
+
+  <script src="./abilities-def.js"></script>
+  <script type="module" src="./systems/index.js"></script>
+  <script type="module" src="./core/index.js"></script>
+
+
+
+</body>
+
+</html>
